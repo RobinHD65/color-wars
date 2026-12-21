@@ -3,14 +3,14 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 
-public partial class Bot : GodotObject
+public partial class minimaxBot
 {
 	private Board GameState;
 	private Stopwatch stopwatch = new Stopwatch();
 	private int calcTime;
 	public int lastDepth;
 	public int lastEvaluation;
-	public Bot(Board gameState)
+	public minimaxBot(Board gameState)
 	{
 		GameState = gameState;
 	}
@@ -104,7 +104,7 @@ public partial class Bot : GodotObject
 
 					if (score < minScore) minScore = score;
 					beta = Math.Min(beta, minScore);
-					if (alpha >= beta) break;
+					if (alpha <= beta) break;
 				}
 			}
 			return minScore;

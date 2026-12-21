@@ -18,14 +18,14 @@ public partial class Board : GodotObject
         this.sizeX = sizeX;
         this.sizeY = sizeY;
         Players.Clear();
-        Players.Add(Color.Red);
-        Players.Add(Color.Blue);
         playerToMove = 0;
         Cells = new Cell[sizeX, sizeY];
     }
-    public void StartGame() //Standard 1v1
+    public void Start1v1()
     {
         StartGame(7, 7);
+        Players.Add(Color.Red);
+        Players.Add(Color.Blue);
         Cells[2, 1].set(Color.Red, 1);
         Cells[1, 2].set(Color.Red, 1);
         Cells[3, 2].set(Color.Red, 2);
@@ -35,7 +35,18 @@ public partial class Board : GodotObject
         Cells[5, 4].set(Color.Blue, 1);
         Cells[4, 5].set(Color.Blue, 1);
     }
-
+    public void Start1v1v1v1()
+    {
+        StartGame(7, 7);
+        Players.Add(Color.Red);
+        Players.Add(Color.Blue);
+        Players.Add(Color.Green);
+        Players.Add(Color.Yellow);
+        Cells[1, 1].set(Color.Red, 3);
+        Cells[5, 1].set(Color.Blue, 3);
+        Cells[5, 5].set(Color.Green, 3);
+        Cells[1, 5].set(Color.Yellow, 3);
+    }
     public bool MakeMove(Vector2I move, bool animate)
     {
         //Prüfen, ob ein gültiger Zug gemacht wird
@@ -45,17 +56,15 @@ public partial class Board : GodotObject
             return false;
         if (Cells[move.X, move.Y].color != ColorToMove)
             return false;
-        if (CheckWin() != Color.None)
-            return false;
 
         unmakeInfo.Push((Cell[,])Cells.Clone());
 
         Cells[move.X, move.Y].points++;
-        if (Cells[move.X, move.Y].points >= 4)
+        if (Cells[move.X, move.Y].points >= 4) 
             Explode(move, animate);
 
+        CheckPlayers();
         playerToMove = (playerToMove + 1) % Players.Count;
-
         return true; //Zug wurde erfolgreich ausgeführt
     }
     public void UnmakeMove()
@@ -66,6 +75,7 @@ public partial class Board : GodotObject
             return;
         }
         Cells = unmakeInfo.Pop();
+        CheckPlayers();
         playerToMove--;
         if (playerToMove < 0) playerToMove = Players.Count - 1;
     }
@@ -139,20 +149,22 @@ public partial class Board : GodotObject
     }
     public Color CheckWin() //Returns the Color that won, if game is still ongoing it returns Color.None
     {
-        
-        Color firstColor = Color.None;
+        CheckPlayers();
+        if (Players.Count == 1) return Players[0]; 
+        else return Color.None;
+    }
+    public void CheckPlayers()
+    {
+        Players.Clear();
         foreach (Cell cell in Cells)
         {
             if (cell.color != Color.None)
             {
-                if (firstColor == Color.None)
-                    firstColor = cell.color;
-                else if (firstColor != cell.color)
-                    return Color.None;
+                if (!Players.Contains(cell.color))
+                    Players.Add(cell.color);
             }
-
-        } 
-        return firstColor;
+        }
+        Players.Sort(); // Sonst ändert sich die Zugreihenfolge
     }
 }
 
@@ -160,5 +172,7 @@ public enum Color
 {
     None = 0,
     Red = 1,
-    Blue = 2
+    Blue = 2,
+    Green = 3,
+    Yellow = 4
 }

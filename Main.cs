@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 public partial class Main : Control
 {
 	private Board board;
-	private Bot bot;
+	private minimaxBot minimaxBot;
 	private CellView[,] cellView;
 	private PackedScene cellScene;
 	private GridContainer grid;
@@ -22,17 +22,23 @@ public partial class Main : Control
 		colorIndicator = GetNode<ColorRect>("colorToMoveIndicator");
 		searchStats = GetNode<RichTextLabel>("SearchStats");
 		board = new Board();
-		bot = new Bot(board);
+		minimaxBot = new minimaxBot(board);
 		board.GetExplosions += GetExplosions;
-		InstantiateGame();
+		Instantiate1v1v1v1();
 	}
-	public void InstantiateGame()
+	public void Instantiate1v1()
 	{
-		InstantiateGame(7, 7);
-		board.StartGame();
+		InstantiateBoard(7, 7);
+		board.Start1v1();
 		UpdateView();
 	}
-	public void InstantiateGame(int sizeX, int sizeY)
+	public void Instantiate1v1v1v1()
+	{
+		InstantiateBoard(7, 7);
+		board.Start1v1v1v1();
+		UpdateView();
+	}
+	public void InstantiateBoard(int sizeX, int sizeY)
 	{
 		this.sizeX = sizeX;
 		this.sizeY = sizeY;
@@ -61,6 +67,12 @@ public partial class Main : Control
 				break;
 			case Color.Red:
 				colorIndicator.Color = new Godot.Color("#D95D5D");
+				break;
+			case Color.Green:
+				colorIndicator.Color = Colors.SeaGreen;
+				break;
+			case Color.Yellow:
+				colorIndicator.Color = Colors.Gold;
 				break;
 		}
 		if (board.CheckWin() != Color.None)
@@ -110,15 +122,18 @@ public partial class Main : Control
 	}
 	public void MakeBotMove()
 	{
-		Vector2I move = bot.CalculateMove();
+		Vector2I move = minimaxBot.CalculateMove();
 		OnCellClicked(move);
 		searchStats.Text = $"""
-			Tiefe: {bot.lastDepth}
-			Bewertung: {bot.lastEvaluation}
+			Tiefe: {minimaxBot.lastDepth}
+			Bewertung: {minimaxBot.lastEvaluation}
 			""";
 	}
-	public override void _Process(double delta)
-	{
+}
 
-	}
+enum Player
+{
+	Human,
+	minimaxBot,
+	NNBot
 }

@@ -18,6 +18,12 @@ public partial class CellView : TextureButton
 			case Color.Red:
 				DrawCircle(Size / 2, Size.X / 3, new Godot.Color("#D95D5D"));
 				break;
+			case Color.Green:
+				DrawCircle(Size / 2, Size.X / 3, Colors.SeaGreen);
+				break;
+			case Color.Yellow:
+				DrawCircle(Size / 2, Size.X / 3, Colors.Gold);
+				break;
 		}
 		if (cell.color != Color.None)
 		{
