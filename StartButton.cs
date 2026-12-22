@@ -3,8 +3,8 @@ using System;
 
 public partial class StartButton : Button
 {
-	private void OnPressed()
-	{
-		GetTree().ChangeSceneToFile("res://Main.tscn");
-	}
+    private void OnPressed()
+    {
+        GetTree().ChangeSceneToFile("res://Main.tscn");
+    }
 }

@@ -3,8 +3,8 @@ using System;
 
 public partial class LeaveButton : Button
 {
-	private void OnPressed()
-	{
-		GetTree().Quit();
-	}
+    private void OnPressed()
+    {
+        GetTree().Quit();
+    }
 }

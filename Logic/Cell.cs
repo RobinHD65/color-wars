@@ -10,11 +10,13 @@ public struct Cell
         this.color = color;
         this.points = points;
     }
+
     public void clear()
     {
         color = Color.None;
         points = 0;
     }
+
     public void print()
     {
         GD.Print($"Color: {color}; points: {points}");

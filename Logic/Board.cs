@@ -3,7 +3,7 @@ using Godot;
 
 public delegate void getExplosionsEventHandler(List<Cell[,]> boards);
 
-public partial class Board : GodotObject
+public partial class Board
 {
     public event getExplosionsEventHandler GetExplosions;
     public int playerToMove;
@@ -13,6 +13,7 @@ public partial class Board : GodotObject
     public int sizeX;
     public int sizeY;
     private Stack<Cell[,]> unmakeInfo = new();
+
     public void StartGame(int sizeX, int sizeY)
     {
         this.sizeX = sizeX;
@@ -21,6 +22,7 @@ public partial class Board : GodotObject
         playerToMove = 0;
         Cells = new Cell[sizeX, sizeY];
     }
+
     public void Start1v1()
     {
         StartGame(7, 7);
@@ -35,6 +37,7 @@ public partial class Board : GodotObject
         Cells[5, 4].set(Color.Blue, 1);
         Cells[4, 5].set(Color.Blue, 1);
     }
+
     public void Start1v1v1v1()
     {
         StartGame(7, 7);
@@ -47,6 +50,7 @@ public partial class Board : GodotObject
         Cells[5, 5].set(Color.Green, 3);
         Cells[1, 5].set(Color.Yellow, 3);
     }
+
     public bool MakeMove(Vector2I move, bool animate)
     {
         //Prüfen, ob ein gültiger Zug gemacht wird
@@ -60,13 +64,14 @@ public partial class Board : GodotObject
         unmakeInfo.Push((Cell[,])Cells.Clone());
 
         Cells[move.X, move.Y].points++;
-        if (Cells[move.X, move.Y].points >= 4) 
+        if (Cells[move.X, move.Y].points >= 4)
             Explode(move, animate);
 
         CheckPlayers();
         playerToMove = (playerToMove + 1) % Players.Count;
         return true; //Zug wurde erfolgreich ausgeführt
     }
+
     public void UnmakeMove()
     {
         if (unmakeInfo.Count == 0)
@@ -74,11 +79,13 @@ public partial class Board : GodotObject
             GD.PrintErr("Es gibt keinen Zug zum Zurücknehmen");
             return;
         }
+
         Cells = unmakeInfo.Pop();
         CheckPlayers();
         playerToMove--;
         if (playerToMove < 0) playerToMove = Players.Count - 1;
     }
+
     private void Explode(Vector2I move, bool animate)
     {
         Queue<Vector2I> queue = new();
@@ -93,6 +100,7 @@ public partial class Board : GodotObject
                 cell = queue.Dequeue();
                 ExplodeCell(cell, queue);
             }
+
             //Ab hier ist eine Ebene vorbei
             if (animate)
                 boards.Add((Cell[,])Cells.Clone());
@@ -100,8 +108,10 @@ public partial class Board : GodotObject
             if (CheckWin() != Color.None)
                 break;
         }
+
         if (animate) GetExplosions.Invoke(boards);
     }
+
     private void ExplodeCell(Vector2I cell, Queue<Vector2I> queue)
     {
         int explodePoints = Cells[cell.X, cell.Y].points - 3; //Feature kein Bug
@@ -115,6 +125,7 @@ public partial class Board : GodotObject
                     queue.Enqueue(new Vector2I(cell.X - 1, cell.Y));
             }
         }
+
         if (cell.X < sizeX - 1)
         {
             Cells[cell.X + 1, cell.Y].color = ColorToMove;
@@ -125,6 +136,7 @@ public partial class Board : GodotObject
                     queue.Enqueue(new Vector2I(cell.X + 1, cell.Y));
             }
         }
+
         if (cell.Y > 0)
         {
             Cells[cell.X, cell.Y - 1].color = ColorToMove;
@@ -135,6 +147,7 @@ public partial class Board : GodotObject
                     queue.Enqueue(new Vector2I(cell.X, cell.Y - 1));
             }
         }
+
         if (cell.Y < sizeY - 1)
         {
             Cells[cell.X, cell.Y + 1].color = ColorToMove;
@@ -145,14 +158,17 @@ public partial class Board : GodotObject
                     queue.Enqueue(new Vector2I(cell.X, cell.Y + 1));
             }
         }
+
         Cells[cell.X, cell.Y].clear();
     }
+
     public Color CheckWin() //Returns the Color that won, if game is still ongoing it returns Color.None
     {
         CheckPlayers();
-        if (Players.Count == 1) return Players[0]; 
+        if (Players.Count == 1) return Players[0];
         else return Color.None;
     }
+
     public void CheckPlayers()
     {
         Players.Clear();
@@ -164,6 +180,7 @@ public partial class Board : GodotObject
                     Players.Add(cell.color);
             }
         }
+
         Players.Sort(); // Sonst ändert sich die Zugreihenfolge
     }
 }
