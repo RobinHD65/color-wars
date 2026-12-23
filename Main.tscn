@@ -32,13 +32,21 @@ layout_mode = 0
 offset_top = 880.0
 offset_right = 107.0
 offset_bottom = 920.0
-text = "Zug machen"
+text = "minimax"
+
+[node name="Button2" type="Button" parent="." unique_id=1784130822]
+layout_mode = 0
+offset_left = 122.0
+offset_top = 881.0
+offset_right = 223.0
+offset_bottom = 920.0
+text = "NNBot"
 
 [node name="LeaveButton" type="Button" parent="." unique_id=1714734981]
 layout_mode = 0
-offset_left = 118.0
+offset_left = 774.0
 offset_top = 880.0
-offset_right = 223.0
+offset_right = 879.0
 offset_bottom = 920.0
 text = "Leave"
 script = ExtResource("2_uu6xs")
@@ -51,4 +59,5 @@ offset_right = 882.0
 offset_bottom = 1080.0
 
 [connection signal="pressed" from="Button" to="." method="MakeBotMove"]
+[connection signal="pressed" from="Button2" to="." method="MakeNNBotMove"]
 [connection signal="pressed" from="LeaveButton" to="LeaveButton" method="OnPressed"]

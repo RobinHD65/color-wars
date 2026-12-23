@@ -16,26 +16,6 @@ public partial class minimaxBot
         GameState = gameState;
     }
 
-    private List<Vector2I> GenerateMoves()
-    {
-        List<Vector2I> output = new();
-        if (GameState.CheckWin() == Color.None)
-        {
-            for (int x = 0; x < GameState.sizeX; x++)
-            {
-                for (int y = 0; y < GameState.sizeY; y++)
-                {
-                    if (GameState.Cells[x, y].color == GameState.ColorToMove)
-                    {
-                        output.Add(new Vector2I(x, y));
-                    }
-                }
-            }
-        }
-
-        return output;
-    }
-
     // Übergebe hier immer die Farbe des Bots, damit die Perspektive gleich bleibt
     public int Evaluate(Color botColor)
     {
@@ -73,7 +53,7 @@ public partial class minimaxBot
         if (tiefe == 0 || winner != Color.None)
             return Evaluate(botColor);
 
-        List<Vector2I> possibleMoves = GenerateMoves();
+        List<Vector2I> possibleMoves = GameState.GenerateMoves();
         if (possibleMoves.Count == 0)
             return Evaluate(botColor);
 
@@ -121,7 +101,7 @@ public partial class minimaxBot
 
     public Vector2I CalculateMove()
     {
-        List<Vector2I> possibleMoves = GenerateMoves();
+        List<Vector2I> possibleMoves = GameState.GenerateMoves();
         if (possibleMoves.Count == 0) return new Vector2I(-1, -1); // Fallback
 
         Vector2I calculatedMove = possibleMoves[0];

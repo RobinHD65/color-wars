@@ -6,6 +6,7 @@ public partial class Main : Control
 {
     private Board board;
     private minimaxBot minimaxBot;
+    private NNBot nnBot;
     private CellView[,] cellView;
     private PackedScene cellScene;
     private GridContainer grid;
@@ -32,6 +33,8 @@ public partial class Main : Control
     {
         InstantiateBoard(7, 7);
         board.Start1v1();
+        // Der nnBot braucht Informationen darüber wie groß das Spielfeld ist, darum erst hier initialisieren
+        nnBot = new NNBot(board);
         UpdateView();
     }
 
@@ -39,6 +42,8 @@ public partial class Main : Control
     {
         InstantiateBoard(7, 7);
         board.Start1v1v1v1();
+        // Der nnBot braucht Informationen darüber wie groß das Spielfeld ist, darum erst hier initialisieren
+        nnBot = new NNBot(board);
         UpdateView();
     }
 
@@ -145,11 +150,20 @@ public partial class Main : Control
                             Bewertung: {minimaxBot.lastEvaluation}
                             """;
     }
+
+    public void MakeNNBotMove()
+    {
+        Vector2I move = nnBot.CalculateMove();
+        OnCellClicked(move);
+        searchStats.Text = $"""
+                            Bewertung: {nnBot.lastEvaluation}
+                            """;
+    }
 }
 
 enum Player
 {
     Human,
-    minimaxBot,
+    MinimaxBot,
     NNBot
 }

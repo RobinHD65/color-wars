@@ -12,7 +12,7 @@ public partial class Board
     public Cell[,] Cells;
     public int sizeX;
     public int sizeY;
-    private Stack<Cell[,]> unmakeInfo = new();
+    private Stack<UnmakeInfo> unmakeStack = new();
 
     public void StartGame(int sizeX, int sizeY)
     {
@@ -60,30 +60,37 @@ public partial class Board
             return false;
         if (Cells[move.X, move.Y].color != ColorToMove)
             return false;
+        if (CheckWin() != Color.None)
+            return false;
 
-        unmakeInfo.Push((Cell[,])Cells.Clone());
+        UnmakeInfo unmakeInfo;
+        unmakeInfo.cells = (Cell[,])Cells.Clone();
+        unmakeInfo.playerToMove = playerToMove;
+        unmakeStack.Push(unmakeInfo);
 
         Cells[move.X, move.Y].points++;
         if (Cells[move.X, move.Y].points >= 4)
             Explode(move, animate);
 
         CheckPlayers();
-        playerToMove = (playerToMove + 1) % Players.Count;
+        playerToMove++;
+        if (playerToMove >= Players.Count) playerToMove = 0;
+
         return true; //Zug wurde erfolgreich ausgeführt
     }
 
     public void UnmakeMove()
     {
-        if (unmakeInfo.Count == 0)
+        if (unmakeStack.Count == 0)
         {
             GD.PrintErr("Es gibt keinen Zug zum Zurücknehmen");
             return;
         }
 
-        Cells = unmakeInfo.Pop();
+        UnmakeInfo unmakeInfo = unmakeStack.Pop();
+        Cells = unmakeInfo.cells;
+        playerToMove = unmakeInfo.playerToMove;
         CheckPlayers();
-        playerToMove--;
-        if (playerToMove < 0) playerToMove = Players.Count - 1;
     }
 
     private void Explode(Vector2I move, bool animate)
@@ -164,9 +171,20 @@ public partial class Board
 
     public Color CheckWin() //Returns the Color that won, if game is still ongoing it returns Color.None
     {
-        CheckPlayers();
-        if (Players.Count == 1) return Players[0];
-        else return Color.None;
+        Color winner = Color.None;
+
+        foreach (Cell cell in Cells)
+        {
+            if (cell.color == Color.None)
+                continue;
+
+            if (winner == Color.None)
+                winner = cell.color;
+            else if (winner != cell.color)
+                return Color.None;
+        }
+
+        return winner;
     }
 
     public void CheckPlayers()
@@ -183,6 +201,32 @@ public partial class Board
 
         Players.Sort(); // Sonst ändert sich die Zugreihenfolge
     }
+
+    public List<Vector2I> GenerateMoves()
+    {
+        List<Vector2I> output = new();
+        if (CheckWin() == Color.None)
+        {
+            for (int x = 0; x < sizeX; x++)
+            {
+                for (int y = 0; y < sizeY; y++)
+                {
+                    if (Cells[x, y].color == ColorToMove)
+                    {
+                        output.Add(new Vector2I(x, y));
+                    }
+                }
+            }
+        }
+
+        return output;
+    }
+}
+
+struct UnmakeInfo
+{
+    public Cell[,] cells;
+    public int playerToMove;
 }
 
 public enum Color
