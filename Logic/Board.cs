@@ -3,7 +3,7 @@ using Godot;
 
 public delegate void getExplosionsEventHandler(List<Cell[,]> boards);
 
-public partial class Board
+public class Board
 {
     public event getExplosionsEventHandler GetExplosions;
     public int playerToMove;

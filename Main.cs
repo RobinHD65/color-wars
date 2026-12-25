@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 public partial class Main : Control
@@ -7,6 +8,7 @@ public partial class Main : Control
     private Board board;
     private minimaxBot minimaxBot;
     private NNBot nnBot;
+    private NNBot nnBot2;
     private CellView[,] cellView;
     private PackedScene cellScene;
     private GridContainer grid;
@@ -26,7 +28,7 @@ public partial class Main : Control
         board = new Board();
         minimaxBot = new minimaxBot(board);
         board.GetExplosions += GetExplosions;
-        Instantiate1v1v1v1();
+        Instantiate1v1();
     }
 
     public void Instantiate1v1()
@@ -34,7 +36,12 @@ public partial class Main : Control
         InstantiateBoard(7, 7);
         board.Start1v1();
         // Der nnBot braucht Informationen darüber wie groß das Spielfeld ist, darum erst hier initialisieren
-        nnBot = new NNBot(board);
+        string json = FileAccess.GetFileAsString("res://neuralNet.json");
+        NeuralNet neuralNet = JsonSerializer.Deserialize<NeuralNet>(json, NeuralNet.options);
+        nnBot = new NNBot(board, neuralNet);
+        json = FileAccess.GetFileAsString("res://neuralNetGen1.json");
+        neuralNet = JsonSerializer.Deserialize<NeuralNet>(json, NeuralNet.options);
+        nnBot2 = new NNBot(board, neuralNet);
         UpdateView();
     }
 
@@ -43,7 +50,9 @@ public partial class Main : Control
         InstantiateBoard(7, 7);
         board.Start1v1v1v1();
         // Der nnBot braucht Informationen darüber wie groß das Spielfeld ist, darum erst hier initialisieren
-        nnBot = new NNBot(board);
+        string json = FileAccess.GetFileAsString("res://neuralNet.json");
+        NeuralNet neuralNet = JsonSerializer.Deserialize<NeuralNet>(json);
+        nnBot = new NNBot(board, neuralNet);
         UpdateView();
     }
 
@@ -157,6 +166,15 @@ public partial class Main : Control
         OnCellClicked(move);
         searchStats.Text = $"""
                             Bewertung: {nnBot.lastEvaluation}
+                            """;
+    }
+
+    public void MakeNNBotMove2()
+    {
+        Vector2I move = nnBot2.CalculateMove();
+        OnCellClicked(move);
+        searchStats.Text = $"""
+                            Bewertung: {nnBot2.lastEvaluation}
                             """;
     }
 }

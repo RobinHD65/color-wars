@@ -10,6 +10,10 @@ public class Perceptron
         return (1 + Math.Tanh(x / 2)) / 2;
     }
 
+    public Perceptron()
+    {
+    }
+
     public Perceptron(double[] weights)
     {
         if (weights != null)
@@ -53,5 +57,10 @@ public class Perceptron
         }
 
         Console.Write($"] Bias: {bias}\n");
+    }
+
+    public Perceptron Clone()
+    {
+        return new Perceptron(weights, bias);
     }
 }

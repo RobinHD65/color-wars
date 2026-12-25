@@ -22,9 +22,8 @@ public partial class minimaxBot
         Color winner = GameState.CheckWin();
         if (winner != Color.None)
         {
-            // Ein hoher Wert statt int.MaxValue verhindert Overflows bei späteren Rechnungen
-            if (winner == botColor) return 1000000;
-            else return -1000000;
+            if (winner == botColor) return int.MaxValue;
+            else return int.MinValue;
         }
 
         int eval = 0;
@@ -67,19 +66,28 @@ public partial class minimaxBot
 
                 if (GameState.MakeMove(move, false))
                 {
-                    // Prüfen, wer nach diesem simulierten Zug dran ist
                     int score = miniMax(tiefe - 1, botColor, alpha, beta);
                     GameState.UnmakeMove();
 
-                    if (score > maxScore) maxScore = score;
-                    alpha = Math.Max(alpha, maxScore);
-                    if (alpha >= beta) break;
+                    if (score > maxScore)
+                    {
+                        maxScore = score;
+                        if (score > alpha)
+                        {
+                            alpha = score;
+                        }
+                    }
+
+                    if (score >= beta)
+                    {
+                        return score;
+                    }
                 }
             }
 
             return maxScore;
         }
-        else // Gegner ist dran, wir müssen vom Schlimmsten ausgehen (niedrigster Score)
+        else // Gegner ist dran, wir müssen vom Schlimmsten ausgehen (niedrigster Score) Alpha und Beta sind vertauscht
         {
             int minScore = int.MaxValue / 2;
             foreach (Vector2I move in possibleMoves)
@@ -88,10 +96,19 @@ public partial class minimaxBot
                 {
                     int score = miniMax(tiefe - 1, botColor, alpha, beta);
                     GameState.UnmakeMove();
+                    if (score < minScore)
+                    {
+                        minScore = score;
+                        if (score < beta)
+                        {
+                            beta = score;
+                        }
+                    }
 
-                    if (score < minScore) minScore = score;
-                    beta = Math.Min(beta, minScore);
-                    if (alpha <= beta) break;
+                    if (score <= alpha)
+                    {
+                        return score;
+                    }
                 }
             }
 

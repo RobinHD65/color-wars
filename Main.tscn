@@ -58,6 +58,15 @@ offset_top = 920.0
 offset_right = 882.0
 offset_bottom = 1080.0
 
+[node name="Button3" type="Button" parent="." unique_id=554337375]
+layout_mode = 0
+offset_left = 241.0
+offset_top = 884.0
+offset_right = 335.0
+offset_bottom = 920.0
+text = "NNBot2"
+
 [connection signal="pressed" from="Button" to="." method="MakeBotMove"]
 [connection signal="pressed" from="Button2" to="." method="MakeNNBotMove"]
 [connection signal="pressed" from="LeaveButton" to="LeaveButton" method="OnPressed"]
+[connection signal="pressed" from="Button3" to="." method="MakeNNBotMove2"]

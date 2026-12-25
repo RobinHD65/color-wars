@@ -1,14 +1,29 @@
 using System;
+using System.Text.Json;
+using System.IO;
+using System.Text.Json.Serialization;
 
 public class NeuralNet
 {
-    public readonly int inputLength;
+    public int inputLength;
     public int outputLength => perceptrons[^1].Length;
-    private Perceptron[][] perceptrons; //[Layernummer][Perzeptronnummer]
+    public int[] layerLength;
+    [JsonInclude] public Perceptron[][] perceptrons;
+
+    public NeuralNet()
+    {
+    }
+
+    public static readonly JsonSerializerOptions options = new JsonSerializerOptions
+    {
+        WriteIndented = true,
+        IncludeFields = true
+    };
 
     public NeuralNet(int inputLength, int[] layerLength)
     {
         this.inputLength = inputLength;
+        this.layerLength = layerLength.Clone() as int[];
         perceptrons = new Perceptron[layerLength.Length][];
         for (int i = 0; i < layerLength.Length; i++)
         {
@@ -34,6 +49,15 @@ public class NeuralNet
                 perceptrons[layer][perceptron] = new Perceptron(weights[layer][perceptron]);
             }
         }
+    }
+
+    public NeuralNet(string file)
+    {
+        string json = File.ReadAllText(file);
+        NeuralNet loaded = JsonSerializer.Deserialize<NeuralNet>(json, options);
+        this.inputLength = loaded.inputLength;
+        this.layerLength = loaded.layerLength.Clone() as int[];
+        this.perceptrons = loaded.perceptrons;
     }
 
     public double[] output(double[] input)
@@ -91,5 +115,11 @@ public class NeuralNet
                 perceptron.Print();
             }
         }
+    }
+
+    public void Save()
+    {
+        string json = JsonSerializer.Serialize(this, options);
+        File.WriteAllText("neuralNet.json", json);
     }
 }
