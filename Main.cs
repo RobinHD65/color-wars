@@ -26,7 +26,7 @@ public partial class Main : Control
         colorIndicator = GetNode<ColorRect>("colorToMoveIndicator");
         searchStats = GetNode<RichTextLabel>("SearchStats");
         board = new Board();
-        minimaxBot = new minimaxBot(board);
+        minimaxBot = new minimaxBot(board, 500, 50);
         board.GetExplosions += GetExplosions;
         Instantiate1v1();
     }

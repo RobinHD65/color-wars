@@ -4,6 +4,7 @@ public class Perceptron
 {
     public double[] weights;
     public double bias = 1;
+    public ActivationFunction activationFunction;
 
     private double Sigmoid(double x)
     {
@@ -14,19 +15,22 @@ public class Perceptron
     {
     }
 
-    public Perceptron(double[] weights)
+    public Perceptron(double[] weights, ActivationFunction activationFunction)
     {
         if (weights != null)
         {
-            this.weights = weights;
+            this.weights = weights.Clone() as double[];
         }
         else
         {
             this.weights = [1];
         }
+
+        this.activationFunction = activationFunction;
     }
 
-    public Perceptron(double[] weights, double bias) : this(weights)
+    public Perceptron(double[] weights, double bias, ActivationFunction activationFunction) : this(weights,
+        activationFunction)
     {
         this.bias = bias;
     }
@@ -44,7 +48,18 @@ public class Perceptron
             sum += weights[i] * input[i];
         }
 
-        return Sigmoid(sum);
+        switch (activationFunction)
+        {
+            case ActivationFunction.Sigmoid:
+                return Sigmoid(sum);
+            case ActivationFunction.Linear:
+                return sum;
+            case ActivationFunction.ReLU:
+                return Math.Max(0, sum);
+            default:
+                Console.Error.WriteLine("Warnung keine Aktivierungsfunktion erkannt!");
+                return sum;
+        }
     }
 
     public void Print()
@@ -61,6 +76,13 @@ public class Perceptron
 
     public Perceptron Clone()
     {
-        return new Perceptron(weights, bias);
+        return new Perceptron(weights, bias, activationFunction);
     }
+}
+
+public enum ActivationFunction
+{
+    Sigmoid,
+    Linear,
+    ReLU
 }

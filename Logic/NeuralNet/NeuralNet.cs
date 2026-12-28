@@ -10,15 +10,38 @@ public class NeuralNet
     public int[] layerLength;
     [JsonInclude] public Perceptron[][] perceptrons;
 
-    public NeuralNet()
-    {
-    }
-
     public static readonly JsonSerializerOptions options = new JsonSerializerOptions
     {
         WriteIndented = true,
         IncludeFields = true
     };
+
+    public NeuralNet()
+    {
+    }
+
+    public NeuralNet Clone() //erzeugt eine tiefe Kopie
+    {
+        NeuralNet clone = new();
+        clone.inputLength = inputLength;
+        clone.layerLength = layerLength.Clone() as int[];
+        clone.perceptrons = new Perceptron[layerLength.Length][];
+        for (int i = 0; i < layerLength.Length; i++)
+        {
+            clone.perceptrons[i] = new Perceptron[layerLength[i]];
+        }
+
+        for (int i = 0; i < clone.perceptrons.Length; i++)
+        {
+            for (int j = 0; j < clone.perceptrons[i].Length; j++)
+            {
+                clone.perceptrons[i][j] = perceptrons[i][j].Clone();
+            }
+        }
+
+        return clone;
+    }
+
 
     public NeuralNet(int inputLength, int[] layerLength)
     {
@@ -28,26 +51,6 @@ public class NeuralNet
         for (int i = 0; i < layerLength.Length; i++)
         {
             perceptrons[i] = new Perceptron[layerLength[i]];
-        }
-
-        Randomize();
-    }
-
-    public NeuralNet(double[][][] weights) // [Layer][Perzeptron][Gewichtsnummer]
-    {
-        inputLength = weights[0][0].Length;
-        perceptrons = new Perceptron[weights.Length][];
-        for (int i = 0; i < weights.Length; i++)
-        {
-            perceptrons[i] = new Perceptron[weights[i].Length];
-        }
-
-        for (int layer = 0; layer < weights.Length; layer++)
-        {
-            for (int perceptron = 0; perceptron < weights[layer].Length; perceptron++)
-            {
-                perceptrons[layer][perceptron] = new Perceptron(weights[layer][perceptron]);
-            }
         }
     }
 
@@ -82,7 +85,7 @@ public class NeuralNet
         return layerOutput; //Output NN = Output letztes Layer
     }
 
-    public void Randomize()
+    public void Randomize(ActivationFunction hiddenFunction, ActivationFunction outputFunction)
     {
         Random rng = new();
         for (int layer = 0; layer < perceptrons.Length; layer++)
@@ -100,7 +103,12 @@ public class NeuralNet
                     weights[i] = rng.NextDouble() * 2.0 - 1.0;
                 }
 
-                perceptrons[layer][perceptron] = new Perceptron(weights, rng.NextDouble() * 2.0 - 1.0);
+                double randBias = rng.NextDouble() * 2.0 - 1.0;
+                bool isOutputLayer = layer + 1 == perceptrons.Length;
+                if (isOutputLayer)
+                    perceptrons[layer][perceptron] = new Perceptron(weights, randBias, outputFunction);
+                else
+                    perceptrons[layer][perceptron] = new Perceptron(weights, randBias, outputFunction);
             }
         }
     }
@@ -117,9 +125,9 @@ public class NeuralNet
         }
     }
 
-    public void Save()
+    public void Save(string filename)
     {
         string json = JsonSerializer.Serialize(this, options);
-        File.WriteAllText("neuralNet.json", json);
+        File.WriteAllText(filename, json);
     }
 }

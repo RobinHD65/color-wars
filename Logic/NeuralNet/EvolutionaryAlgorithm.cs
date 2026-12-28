@@ -1,27 +1,32 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
+using System.Runtime.InteropServices.Marshalling;
 using System.Threading.Tasks;
 
 public class EvolutionaryAlgorithm
 {
     private List<NeuralNet> population = new();
     private static Random rng = new();
+    private Stopwatch stopwatch = new();
 
     private void InitalizePopulation(int count, int inputLength, int[] layerLength)
     {
         for (int i = 0; i < count; i++)
         {
             population.Add(new NeuralNet(inputLength, layerLength));
-            population[i].Randomize();
+            population[i].Randomize(ActivationFunction.ReLU, ActivationFunction.Linear);
         }
     }
 
     public void learn(int generations, int popSize, int inputLength, int[] layerLength)
     {
         InitalizePopulation(popSize, inputLength, layerLength);
+        stopwatch.Start();
         for (int i = 0; i < generations; i++)
         {
+            stopwatch.Restart();
             Console.WriteLine("Generation " + (i + 1));
             List<NeuralNet> children = new();
             Console.WriteLine("Mache Paarungsselektion und Crossover");
@@ -34,17 +39,34 @@ public class EvolutionaryAlgorithm
             population.AddRange(children);
             Console.WriteLine("Mache Umweltselektion");
             population = Selection((int)Math.Log2(popSize), popSize);
-        }
 
-        Console.WriteLine("Selektiere bestes Neronales Netz");
-        Selection((int)Math.Log2(popSize), 1)[0].Save(); //Speichere das beste neronale Netz
+            Console.WriteLine("Berechne bestes Netz der Population");
+            NeuralNet bestNeuralNet = CalculateBest();
+            Console.WriteLine(fitness(bestNeuralNet));
+            bestNeuralNet.Save("neuralNet.json");
+
+            Console.WriteLine("Rechendauer: " + stopwatch.ElapsedMilliseconds + " ms");
+        }
     }
 
-    /*
-     * Turnierselektion
-     * Selection ist so, dass die neuronalen Netze gegeneinander spielen.
-     * Und das in K.O. System mit rounds-vielen Runden.
-     */
+    public NeuralNet CalculateBest()
+    {
+        NeuralNet best = new();
+        double bestFitness = double.MinValue;
+        foreach (NeuralNet neuralNet in population)
+        {
+            double netFitness = fitness(neuralNet);
+            if (netFitness >= bestFitness)
+            {
+                best = neuralNet;
+                bestFitness = netFitness;
+            }
+        }
+
+        return best;
+    }
+
+    //Turnierselektion
     public List<NeuralNet> Selection(int rounds, int size)
     {
         List<NeuralNet> copy = population.ToList();
@@ -78,20 +100,17 @@ public class EvolutionaryAlgorithm
                 Parallel.For(0, matchCount, match =>
                 {
                     // Die beiden Teilnehmer dieses Matches
-                    NeuralNet p1 = tournament[match * 2];
-                    NeuralNet p2 = tournament[match * 2 + 1];
+                    NeuralNet p0 = tournament[match * 2];
+                    NeuralNet p1 = tournament[match * 2 + 1];
 
-                    // 0, wenn der erste verliert; 1, wenn der zweite verliert
-                    int loser = Match(p1, p2);
+                    int winner = fitness(p0) > fitness(p1) ? 0 : 1;
 
-                    losers[match] = loser == 0 ? p1 : p2;
-                    winners[match] = loser == 0 ? p2 : p1;
+                    winners[match] = winner == 0 ? p0 : p1;
+                    losers[match] = winner == 0 ? p1 : p0;
                 });
                 copy.AddRange(losers);
                 tournament = winners.ToList();
             }
-
-            selected.Add(tournament[0]);
 
             if (tournament.Count != 1)
             {
@@ -102,6 +121,34 @@ public class EvolutionaryAlgorithm
         }
 
         return selected;
+    }
+
+    private int Match(NeuralNet p0, NeuralNet p1)
+    {
+        Board game = new Board();
+        game.Start1v1();
+        NNBot red = new NNBot(game, p0);
+        NNBot blue = new NNBot(game, p1);
+        while (game.CheckWin() == Color.None)
+        {
+            if (game.ColorToMove == Color.Red)
+            {
+                game.MakeMove(red.CalculateMove(), false);
+            }
+            else if (game.ColorToMove == Color.Blue)
+            {
+                game.MakeMove(blue.CalculateMove(), false);
+            }
+        }
+
+        if (game.CheckWin() == Color.Red)
+        {
+            return 0;
+        }
+        else
+        {
+            return 1;
+        }
     }
 
     //uniformes Crossover Perzeptron-weise
@@ -139,38 +186,76 @@ public class EvolutionaryAlgorithm
                 perceptron.weights[i] += nextGaussian(0, 0.25);
                 perceptron.weights[i] = Math.Clamp(perceptron.weights[i], -2, 2);
             }
+
+            if (rng.NextDouble() < mutationProbability)
+            {
+                perceptron.bias += nextGaussian(0, 0.25);
+                perceptron.bias = Math.Clamp(perceptron.bias, -2, 2);
+            }
         }
 
         return perceptron;
     }
 
-    private int Match(NeuralNet p0, NeuralNet p1)
+    /*
+     * Spielt gegen einen Minimax-Bot in einer Stufe
+     */
+    private double fitness(NeuralNet neuralNet)
     {
-        Board game = new Board();
-        game.Start1v1();
-        NNBot red = new NNBot(game, p0);
-        NNBot blue = new NNBot(game, p1);
-        while (game.CheckWin() == Color.None)
+        const int botStrength = 2;
+        double fitness = 0.0;
+
+        for (int i = 0; i < 2; i++)
         {
-            if (game.ColorToMove == Color.Red)
+            Board game = new Board();
+            game.Start1v1();
+
+            NNBot nnbot = new NNBot(game, neuralNet);
+            minimaxBot minimaxBot = new minimaxBot(game, 1000, botStrength);
+
+            bool firstMove = true;
+            double lastEval = 0.0;
+            int moveCount = 0;
+            double sumMoveScore = 0.0;
+
+            if (i == 0) game.MakeMove(nnbot.CalculateMove(), false); // Spiele eine Runde mit Rot und eine Blau
+
+            while (game.CheckWin() == Color.None)
             {
-                game.MakeMove(red.CalculateMove(), false);
+                game.MakeMove(
+                    minimaxBot.CalculateMove(), false);
+
+                double currentEval = Math.Clamp(
+                    minimaxBot.lastEvaluation, -10000.0, 10000.0);
+
+                if (firstMove)
+                {
+                    firstMove = false;
+                }
+                else
+                {
+                    sumMoveScore += currentEval - lastEval;
+                    moveCount++;
+                }
+
+                lastEval = currentEval;
+
+                if (minimaxBot.lastDepth != botStrength)
+                {
+                    Console.WriteLine(
+                        "Der Minimax-Bot hat länger als eine Sekunde gebraucht.");
+                }
+
+                game.MakeMove(nnbot.CalculateMove(), false);
             }
-            else if (game.ColorToMove == Color.Blue)
+
+            if (moveCount > 0)
             {
-                game.MakeMove(blue.CalculateMove(), false);
+                fitness -= sumMoveScore / moveCount;
             }
         }
 
-        //Bedenke gebe den Verlierer zurück
-        if (game.CheckWin() == Color.Red)
-        {
-            return 1;
-        }
-        else
-        {
-            return 0;
-        }
+        return fitness / 2.0;
     }
 
     /*

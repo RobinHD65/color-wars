@@ -3,17 +3,19 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 
-public partial class minimaxBot
+public partial class minimaxBot : abstractBot
 {
     private Board GameState;
     private Stopwatch stopwatch = new Stopwatch();
     private int calcTime;
-    public int lastDepth;
-    public int lastEvaluation;
+    private int maxCalcTime;
+    private int maxDepth;
 
-    public minimaxBot(Board gameState)
+    public minimaxBot(Board gameState, int maxCalcTime, int maxDepth)
     {
         GameState = gameState;
+        this.maxCalcTime = maxCalcTime;
+        this.maxDepth = maxDepth;
     }
 
     // Übergebe hier immer die Farbe des Bots, damit die Perspektive gleich bleibt
@@ -33,13 +35,13 @@ public partial class minimaxBot
 
             if (cell.color == botColor)
             {
-                if (cell.points < 3) eval += 10;
-                else eval += 30;
+                if (cell.points < 3) eval += 1;
+                else eval += 3;
             }
             else
             {
-                if (cell.points < 3) eval -= 10;
-                else eval -= 30;
+                if (cell.points < 3) eval -= 1;
+                else eval -= 3;
             }
         }
 
@@ -89,7 +91,7 @@ public partial class minimaxBot
         }
         else // Gegner ist dran, wir müssen vom Schlimmsten ausgehen (niedrigster Score) Alpha und Beta sind vertauscht
         {
-            int minScore = int.MaxValue / 2;
+            int minScore = int.MaxValue;
             foreach (Vector2I move in possibleMoves)
             {
                 if (GameState.MakeMove(move, false))
@@ -116,7 +118,7 @@ public partial class minimaxBot
         }
     }
 
-    public Vector2I CalculateMove()
+    public override Vector2I CalculateMove()
     {
         List<Vector2I> possibleMoves = GameState.GenerateMoves();
         if (possibleMoves.Count == 0) return new Vector2I(-1, -1); // Fallback
@@ -125,11 +127,11 @@ public partial class minimaxBot
         // Die Farbe des Bots für diesen ganzen Rechenbaum merken
         Color botColor = GameState.ColorToMove;
         stopwatch.Reset();
-        calcTime = 500;
+        calcTime = maxCalcTime;
         stopwatch.Start();
         lastDepth = 0;
         //Zeit
-        for (int depth = 0; depth < 20; depth++)
+        for (int depth = 0; depth < maxDepth; depth++)
         {
             int maxScore = int.MinValue;
             Vector2I bestMoveTD = possibleMoves[0];
