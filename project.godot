@@ -12,7 +12,7 @@ config_version=5
 
 config/name="ColorWars"
 run/main_scene="uid://doertcuu3nha4"
-config/features=PackedStringArray("4.7", "C#", "Mobile")
+config/features=PackedStringArray("4.8", "C#", "Mobile")
 config/icon="uid://bxlkh1eix2v6t"
 
 [display]

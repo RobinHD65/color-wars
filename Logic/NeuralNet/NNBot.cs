@@ -43,7 +43,7 @@ public class NNBot : abstractBot
     public override Vector2I CalculateMove()
     {
         List<Vector2I> legalMoves = gameState.GenerateMoves();
-        double[] moveScore = neuralNet.output(EncodeGameState(gameState.ColorToMove));
+        double[] moveScore = neuralNet.Output(EncodeGameState(gameState.ColorToMove));
         double maxScore = double.MinValue;
         Vector2I bestMove = new Vector2I(-1, -1);
         foreach (Vector2I legalMove in legalMoves)

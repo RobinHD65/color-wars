@@ -8,7 +8,7 @@ public class NeuralNet
     public int inputLength;
     public int outputLength => perceptrons[^1].Length;
     public int[] layerLength;
-    [JsonInclude] public Perceptron[][] perceptrons;
+    [JsonInclude] public Perceptron[][] perceptrons; // [Layer][Perceptron]
 
     public static readonly JsonSerializerOptions options = new JsonSerializerOptions
     {
@@ -18,6 +18,108 @@ public class NeuralNet
 
     public NeuralNet()
     {
+    }
+
+    public void Backpropagate(double learningRate, double[] input, double[] expectedOutput)
+    {
+        // Forward Pass
+        double[][] inputs = new double[perceptrons.Length + 1][];
+        double[][] outputs = new double[perceptrons.Length][];
+
+        inputs[0] = input;
+
+        for (int l = 0; l < perceptrons.Length; l++)
+        {
+            Perceptron[] layer = perceptrons[l];
+
+            double[] layerOutput = new double[layer.Length];
+
+            for (int i = 0; i < layer.Length; i++)
+            {
+                layerOutput[i] = layer[i].Output(inputs[l]);
+            }
+
+            outputs[l] = layerOutput;
+            inputs[l + 1] = layerOutput;
+        }
+
+        double[][] delta = new double[perceptrons.Length][];
+        //Backpropagation
+        for (int l = perceptrons.Length - 1; l >= 0; l--)
+        {
+            delta[l] = new double[perceptrons[l].Length];
+            if (l == perceptrons.Length - 1) //Output-Layer
+            {
+                for (int p = 0; p < perceptrons[l].Length; p++)
+                {
+                    switch (perceptrons[l][p].activationFunction)
+                    {
+                        case ActivationFunction.Linear:
+                            delta[l][p] = outputs[l][p] - expectedOutput[p];
+                            break;
+                        case ActivationFunction.ReLU:
+                            if (outputs[l][p] <= 0) delta[l][p] = 0;
+                            else delta[l][p] = outputs[l][p] - expectedOutput[p];
+                            break;
+                        default:
+                            Console.Error.WriteLine("Noch nicht implementiert");
+                            break;
+                    }
+                }
+            }
+            else //Hidden-Layer
+            {
+                for (int p = 0; p < perceptrons[l].Length; p++)
+                {
+                    double d = 0.0;
+
+                    switch (perceptrons[l][p].activationFunction)
+                    {
+                        case ActivationFunction.Linear:
+                            for (int k = 0; k < perceptrons[l + 1].Length; k++)
+                            {
+                                d += perceptrons[l + 1][k].weights[p] * delta[l + 1][k];
+                            }
+
+                            break;
+                        case ActivationFunction.ReLU:
+                            // ReLU-Ableitung berücksichtigen
+                            if (outputs[l][p] <= 0)
+                            {
+                                d = 0;
+                            }
+                            else
+                            {
+                                for (int k = 0; k < perceptrons[l + 1].Length; k++)
+                                {
+                                    d += perceptrons[l + 1][k].weights[p] * delta[l + 1][k];
+                                }
+                            }
+
+                            break;
+                        default:
+                            Console.Error.WriteLine("Noch nicht implementiert");
+                            break;
+                    }
+
+                    delta[l][p] = d;
+                }
+            }
+        }
+
+        //Gewichte ändern
+        for (int l = perceptrons.Length - 1; l >= 0; l--)
+        {
+            for (int p = 0; p < perceptrons[l].Length; p++)
+            {
+                for (int w = 0; w < perceptrons[l][p].weights.Length; w++)
+                {
+                    perceptrons[l][p].weights[w] -= learningRate * delta[l][p] * inputs[l][w];
+                }
+
+                perceptrons[l][p].bias -= learningRate * delta[l][p];
+            }
+        }
     }
 
     public NeuralNet Clone() //erzeugt eine tiefe Kopie
@@ -63,7 +165,7 @@ public class NeuralNet
         this.perceptrons = loaded.perceptrons;
     }
 
-    public double[] output(double[] input)
+    public double[] Output(double[] input)
     {
         if (input.Length != inputLength)
         {
@@ -108,7 +210,7 @@ public class NeuralNet
                 if (isOutputLayer)
                     perceptrons[layer][perceptron] = new Perceptron(weights, randBias, outputFunction);
                 else
-                    perceptrons[layer][perceptron] = new Perceptron(weights, randBias, outputFunction);
+                    perceptrons[layer][perceptron] = new Perceptron(weights, randBias, hiddenFunction);
             }
         }
     }

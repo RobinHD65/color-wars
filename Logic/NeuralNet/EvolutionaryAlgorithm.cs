@@ -49,7 +49,7 @@ public class EvolutionaryAlgorithm
         }
     }
 
-    public NeuralNet CalculateBest()
+    private NeuralNet CalculateBest()
     {
         NeuralNet best = new();
         double bestFitness = double.MinValue;
@@ -67,7 +67,7 @@ public class EvolutionaryAlgorithm
     }
 
     //Turnierselektion
-    public List<NeuralNet> Selection(int rounds, int size)
+    private List<NeuralNet> Selection(int rounds, int size)
     {
         List<NeuralNet> copy = population.ToList();
         List<NeuralNet> selected = new();
@@ -178,7 +178,7 @@ public class EvolutionaryAlgorithm
 
     private Perceptron mutate(Perceptron perceptron)
     {
-        const double mutationProbability = 0.001;
+        const double mutationProbability = 0.01;
         for (int i = 0; i < perceptron.weights.Length; i++)
         {
             if (rng.NextDouble() < mutationProbability)
