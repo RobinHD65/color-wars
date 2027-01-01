@@ -13,7 +13,7 @@ public class NNBot : abstractBot
             2 * gameState.Cells.Length,
             [200, 200, 200, gameState.Cells.Length]
         );
-        neuralNet.Randomize(ActivationFunction.ReLU, ActivationFunction.Linear);
+        neuralNet.KaimingInitialization();
     }
 
     public NNBot(Board gameState, NeuralNet neuralNet)

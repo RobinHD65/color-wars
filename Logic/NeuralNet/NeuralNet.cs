@@ -215,6 +215,54 @@ public class NeuralNet
         }
     }
 
+    public void KaimingInitialization()
+    {
+        Random rng = Random.Shared;
+
+        for (int layer = 0; layer < perceptrons.Length; layer++)
+        {
+            int fanIn = layer == 0
+                ? inputLength
+                : perceptrons[layer - 1].Length;
+
+            int fanOut = perceptrons[layer].Length;
+
+            bool isOutputLayer = layer + 1 == perceptrons.Length;
+
+            double stdDev;
+
+            if (!isOutputLayer)
+            {
+                // Kaiming / He Normal für ReLU
+                stdDev = Math.Sqrt(2.0 / fanIn);
+            }
+            else
+            {
+                // Xavier Normal für Linear
+                stdDev = Math.Sqrt(2.0 / (fanIn + fanOut));
+            }
+
+            for (int p = 0; p < perceptrons[layer].Length; p++)
+            {
+                double[] weights = new double[fanIn];
+
+                for (int i = 0; i < weights.Length; i++)
+                {
+                    weights[i] = MathUtil.NextGaussian(0, stdDev);
+                }
+
+                // Bias initial auf 0 setzen
+                perceptrons[layer][p] = new Perceptron(
+                    weights,
+                    0.0,
+                    isOutputLayer
+                        ? ActivationFunction.Linear
+                        : ActivationFunction.ReLU
+                );
+            }
+        }
+    }
+
     public void Print()
     {
         for (int i = 0; i < perceptrons.Length; i++)

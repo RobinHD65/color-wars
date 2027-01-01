@@ -5,7 +5,7 @@ using System.Diagnostics;
 
 public partial class minimaxBot : abstractBot
 {
-    private Board GameState;
+    private Board gameState;
     private Stopwatch stopwatch = new Stopwatch();
     private int calcTime;
     private int maxCalcTime;
@@ -13,7 +13,7 @@ public partial class minimaxBot : abstractBot
 
     public minimaxBot(Board gameState, int maxCalcTime, int maxDepth)
     {
-        GameState = gameState;
+        this.gameState = gameState;
         this.maxCalcTime = maxCalcTime;
         this.maxDepth = maxDepth;
     }
@@ -21,7 +21,7 @@ public partial class minimaxBot : abstractBot
     // Übergebe hier immer die Farbe des Bots, damit die Perspektive gleich bleibt
     public int Evaluate(Color botColor)
     {
-        Color winner = GameState.CheckWin();
+        Color winner = gameState.CheckWin();
         if (winner != Color.None)
         {
             if (winner == botColor) return int.MaxValue;
@@ -29,7 +29,7 @@ public partial class minimaxBot : abstractBot
         }
 
         int eval = 0;
-        foreach (Cell cell in GameState.Cells)
+        foreach (Cell cell in gameState.Cells)
         {
             if (cell.color == Color.None) continue;
 
@@ -50,15 +50,15 @@ public partial class minimaxBot : abstractBot
 
     private int miniMax(int tiefe, Color botColor, int alpha, int beta)
     {
-        Color winner = GameState.CheckWin();
+        Color winner = gameState.CheckWin();
         if (tiefe == 0 || winner != Color.None)
             return Evaluate(botColor);
 
-        List<Vector2I> possibleMoves = GameState.GenerateMoves();
+        List<Vector2I> possibleMoves = gameState.GenerateMoves();
         if (possibleMoves.Count == 0)
             return Evaluate(botColor);
 
-        bool isMaximizing = GameState.ColorToMove == botColor;
+        bool isMaximizing = gameState.ColorToMove == botColor;
         if (isMaximizing) // Bot ist dran, wir wollen den höchsten Score
         {
             int maxScore = int.MinValue;
@@ -66,10 +66,10 @@ public partial class minimaxBot : abstractBot
             {
                 if (stopwatch.ElapsedMilliseconds >= calcTime) return maxScore;
 
-                if (GameState.MakeMove(move, false))
+                if (gameState.MakeMove(move, false))
                 {
                     int score = miniMax(tiefe - 1, botColor, alpha, beta);
-                    GameState.UnmakeMove();
+                    gameState.UnmakeMove();
 
                     if (score > maxScore)
                     {
@@ -94,10 +94,10 @@ public partial class minimaxBot : abstractBot
             int minScore = int.MaxValue;
             foreach (Vector2I move in possibleMoves)
             {
-                if (GameState.MakeMove(move, false))
+                if (gameState.MakeMove(move, false))
                 {
                     int score = miniMax(tiefe - 1, botColor, alpha, beta);
-                    GameState.UnmakeMove();
+                    gameState.UnmakeMove();
                     if (score < minScore)
                     {
                         minScore = score;
@@ -120,12 +120,12 @@ public partial class minimaxBot : abstractBot
 
     public override Vector2I CalculateMove()
     {
-        List<Vector2I> possibleMoves = GameState.GenerateMoves();
+        List<Vector2I> possibleMoves = gameState.GenerateMoves();
         if (possibleMoves.Count == 0) return new Vector2I(-1, -1); // Fallback
 
         Vector2I calculatedMove = possibleMoves[0];
         // Die Farbe des Bots für diesen ganzen Rechenbaum merken
-        Color botColor = GameState.ColorToMove;
+        Color botColor = gameState.ColorToMove;
         stopwatch.Reset();
         calcTime = maxCalcTime;
         stopwatch.Start();
@@ -141,10 +141,10 @@ public partial class minimaxBot : abstractBot
             {
                 if (stopwatch.ElapsedMilliseconds >= calcTime) return calculatedMove;
 
-                if (GameState.MakeMove(move, false))
+                if (gameState.MakeMove(move, false))
                 {
                     int score = miniMax(depth, botColor, alpha, beta);
-                    GameState.UnmakeMove();
+                    gameState.UnmakeMove();
 
                     if (score > maxScore)
                     {

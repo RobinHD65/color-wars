@@ -39,9 +39,7 @@ public partial class Main : Control
         string json = FileAccess.GetFileAsString("res://neuralNet.json");
         NeuralNet neuralNet = JsonSerializer.Deserialize<NeuralNet>(json, NeuralNet.options);
         nnBot = new NNBot(board, neuralNet);
-        json = FileAccess.GetFileAsString("res://neuralNetGen1.json");
-        neuralNet = JsonSerializer.Deserialize<NeuralNet>(json, NeuralNet.options);
-        nnBot2 = new NNBot(board, neuralNet);
+        nnBot2 = new NNBot(board);
         UpdateView();
     }
 

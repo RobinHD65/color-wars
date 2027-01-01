@@ -16,7 +16,7 @@ public class EvolutionaryAlgorithm
         for (int i = 0; i < count; i++)
         {
             population.Add(new NeuralNet(inputLength, layerLength));
-            population[i].Randomize(ActivationFunction.ReLU, ActivationFunction.Linear);
+            population[i].KaimingInitialization();
         }
     }
 
@@ -74,7 +74,7 @@ public class EvolutionaryAlgorithm
         for (int i = 0; i < size; i++)
         {
             List<NeuralNet> tournament = new();
-            int tournamentSize = MyPow(2, rounds);
+            int tournamentSize = MathUtil.MyPow(2, rounds);
             if (tournamentSize > copy.Count)
             {
                 throw new Exception("Population ist zu klein für diese Turniergröße");
@@ -183,13 +183,13 @@ public class EvolutionaryAlgorithm
         {
             if (rng.NextDouble() < mutationProbability)
             {
-                perceptron.weights[i] += nextGaussian(0, 0.25);
+                perceptron.weights[i] += MathUtil.NextGaussian(0, 0.25);
                 perceptron.weights[i] = Math.Clamp(perceptron.weights[i], -2, 2);
             }
 
             if (rng.NextDouble() < mutationProbability)
             {
-                perceptron.bias += nextGaussian(0, 0.25);
+                perceptron.bias += MathUtil.NextGaussian(0, 0.25);
                 perceptron.bias = Math.Clamp(perceptron.bias, -2, 2);
             }
         }
@@ -256,31 +256,5 @@ public class EvolutionaryAlgorithm
         }
 
         return fitness / 2.0;
-    }
-
-    /*
-     * Ab hier ein paar Math-Utility Funktionen, vllt. lagere ich die mal aus
-     */
-    static int MyPow(int num, int exp)
-    {
-        int result = 1;
-        while (exp > 0)
-        {
-            if (exp % 2 == 1)
-                result *= num;
-            exp >>= 1;
-            num *= num;
-        }
-
-        return result;
-    }
-
-    static double nextGaussian(double mean, double stdDev) //Box-Miller-Transformation aus Stack-Overflow
-    {
-        double u1 = 1.0 - rng.NextDouble(); //uniform(0,1] random doubles
-        double u2 = 1.0 - rng.NextDouble();
-        double randStdNormal = Math.Sqrt(-2.0 * Math.Log(u1)) *
-                               Math.Sin(2.0 * Math.PI * u2); //random normal(0,1)
-        return mean + stdDev * randStdNormal;
     }
 }
